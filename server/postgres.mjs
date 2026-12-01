@@ -15,7 +15,6 @@ export function openDatabase({ schema = 'public' } = {}) {
   const pool = new pg.Pool({
     connectionString: databaseUrl(), max: process.env.VERCEL === '1' ? 3 : 10, connectionTimeoutMillis: 8000,
     idleTimeoutMillis: 30000, statement_timeout: 10000,
-    options: '-c search_path=' + schema + ' -c timezone=UTC',
     types: {
       getTypeParser(oid, format) {
         if (oid === 1082) return value => value
