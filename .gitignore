@@ -1,0 +1,10 @@
+node_modules/
+dist/
+output/
+tmp/
+data/
+pgsql/
+*.log
+.env*
+public/index.html
+public/assets/
