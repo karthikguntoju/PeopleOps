@@ -28,11 +28,11 @@ To serve a built copy through Express, run `npm.cmd run build` followed by `npm.
 
 ## Deploy to Vercel
 
-The project is configured for Vercel's Node.js Express runtime. It needs a hosted PostgreSQL database because Vercel functions cannot connect to the local `127.0.0.1:5433` cluster.
+The frontend is deployed as a Vite static site and the API as a Vercel Node.js function. It needs a hosted PostgreSQL database because Vercel functions cannot connect to the local `127.0.0.1:5433` cluster.
 
 1. Import the GitHub repository in Vercel and add a PostgreSQL provider such as Neon from the Vercel Marketplace.
 2. Set `DATABASE_URL` to the provider's pooled PostgreSQL connection string for the Production environment. Keep the connection string out of Git.
-3. Deploy with the Express framework preset and the repository's `npm run build` command. The build publishes the Vite assets for Vercel's static CDN, while the root `index.mjs` exports the Express app as a function.
+3. Deploy with the Vite framework preset and the repository's `npm run build` command. Vercel serves `dist` as static assets and routes `/api/*` to the Express function in `api/[...path].mjs`.
 
 On first use, the app initializes its schema and demo records in the hosted database. Those records are synthetic and the demo accounts are intentionally shared; do not use this deployment for real employee data. Vercel uses the database's TLS connection and a small per-instance connection pool. The browser refreshes data every 15 seconds in the serverless deployment; local development also uses server-sent events.
 
@@ -104,3 +104,4 @@ Browser tests use Microsoft Edge by default. Set `PEOPLEOPS_BROWSER=chrome` for 
 
 The 3D scene loads separately from the application interface. Reduced-motion preferences are respected,
 and a static background is used if WebGL is unavailable.
+

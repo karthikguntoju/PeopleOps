@@ -241,6 +241,9 @@ export function createApp(db, assets) {
     if (error.type === 'entity.too.large') return fail(res, 413, 'This request is too large.')
     if (error.type === 'entity.parse.failed') return fail(res, 400, 'This request contains invalid JSON.')
     if ([400, 403, 404, 409].includes(error.status)) return fail(res, error.status, error.message)
+    if (error.message === 'DATABASE_URL is missing. Run npm run db:start or configure .env.') {
+      return fail(res, 503, 'Database is not configured. Add DATABASE_URL to the Vercel project.')
+    }
     if (['ECONNREFUSED', 'ECONNRESET', '57P01', '57P03', '53300', '08006'].includes(error.code)) {
       return fail(res, 503, 'The database is temporarily unavailable. Try again.')
     }
@@ -249,3 +252,4 @@ export function createApp(db, assets) {
   })
   return app
 }
+

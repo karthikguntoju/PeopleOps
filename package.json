@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "tsc --noEmit && vite build && node scripts/prepare-vercel.mjs",
+    "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
     "test": "node --test tests/api.test.mjs tests/postgres.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs",
@@ -38,3 +38,4 @@
     "vite": "^7.3.0"
   }
 }
+
