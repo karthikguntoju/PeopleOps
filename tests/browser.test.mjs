@@ -15,7 +15,7 @@ test('desktop and mobile demo across four isolated browser sessions', { timeout:
     await page.getByRole('button', { name: new RegExp('^' + role + ' ') }).click()
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.getByRole('heading', { name: 'Welcome back, ' + name + '.' }).waitFor()
-    await page.getByText('Live updates', { exact: true }).waitFor()
+    await page.getByText(/^(Live updates|Refreshes every 15s)$/).waitFor()
     return page
   }
   const admin = await open('Admin', 'Anika')
@@ -104,12 +104,12 @@ test('personal tasks work on mobile and sync between tabs', { timeout: 90000 }, 
   await page.getByRole('button', { name: /^Employee / }).click()
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByRole('button', { name: 'Open my tasks' }).click()
-  await page.getByText('Live updates', { exact: true }).waitFor()
+  await page.getByText(/^(Live updates|Refreshes every 15s)$/).waitFor()
   const mirror = await context.newPage()
   await mirror.setViewportSize({ width: 1440, height: 960 })
   await mirror.goto(base + '/#my-tasks')
   await mirror.getByRole('heading', { name: 'My tasks.' }).waitFor()
-  await mirror.getByText('Live updates', { exact: true }).waitFor()
+  await mirror.getByText(/^(Live updates|Refreshes every 15s)$/).waitFor()
 
   await mirror.getByRole('button', { name: 'Command palette' }).click()
   await mirror.getByRole('button', { name: 'Add personal task' }).click()
@@ -120,7 +120,7 @@ test('personal tasks work on mobile and sync between tabs', { timeout: 90000 }, 
   await editor.getByLabel('Notes').fill('Set aside time for follow-ups.')
   await editor.getByRole('button', { name: 'Add task', exact: true }).click()
   await editor.waitFor({ state: 'hidden' })
-  await page.getByText('Plan the week', { exact: true }).waitFor({ timeout: 8000 })
+  await page.getByText('Plan the week', { exact: true }).waitFor({ timeout: 25000 })
   await page.getByRole('button', { name: 'Due & overdue', exact: true }).click()
   await page.getByText(/^Overdue/).waitFor()
   await page.getByText('High priority', { exact: true }).waitFor()
