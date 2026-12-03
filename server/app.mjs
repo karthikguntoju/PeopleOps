@@ -186,9 +186,14 @@ export function createApp(db, assets) {
     if (!validId(id) || !['Approved', 'Rejected'].includes(decision)) return fail(res, 400, 'Choose an approval decision.')
     await db.transaction(async tx => {
       await tx.query('SELECT pg_advisory_xact_lock(704113)')
-      const employee = await tx.one('SELECT e.id,e.role,e.manager_id FROM employees e JOIN leave_requests l ON l.employee_id=e.id WHERE l.id=$1', [id])
+      const employee = await tx.one('SELECT e.id,e.role,e.manager_id,l.status,l.reviewer_id FROM employees e JOIN leave_requests l ON l.employee_id=e.id WHERE l.id=$1', [id])
       if (!employee || !canReview(req.user, employee)) throw problem(404, 'Reviewable request not found.')
       await tx.query('SELECT id FROM employees WHERE id=$1 FOR UPDATE', [employee.id])
+      // Make retries safe if the decision committed but the server response was lost.
+      if (employee.status !== 'Pending') {
+        if (employee.status === decision && employee.reviewer_id === req.user.id) return
+        throw problem(409, 'This request has already been reviewed.')
+      }
       const result = await tx.query("UPDATE leave_requests SET status=$1,reviewed_at=$2,reviewer_id=$3 WHERE id=$4 AND status='Pending'", [decision, new Date().toISOString(), req.user.id, id])
       if (!result.rowCount) throw problem(409, 'This request has already been reviewed.')
     })
