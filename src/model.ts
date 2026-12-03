@@ -44,13 +44,21 @@ export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch('/api' + path, {
-    method,
-    headers: method === 'GET' ? undefined : { 'Content-Type': 'application/json', 'X-PeopleOps': '1' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  let response: Response
+  try {
+    response = await fetch('/api' + path, {
+      method,
+      headers: method === 'GET' ? undefined : { 'Content-Type': 'application/json', 'X-PeopleOps': '1' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError(0, 'Connection interrupted. Refresh the leave page before retrying; the decision may have been saved.')
+  }
   const data = await response.json().catch(() => null)
-  if (!response.ok) throw new ApiError(response.status, data?.error ?? 'The workspace could not respond.')
+  const fallback = response.status === 502 || response.status === 504
+    ? 'The server timed out. Refresh the leave page before retrying; the decision may have been saved.'
+    : 'The server returned an unexpected response (HTTP ' + response.status + '). Try again.'
+  if (!response.ok) throw new ApiError(response.status, data?.error ?? fallback)
   return data as T
 }
 
